@@ -1,0 +1,29 @@
+<div class="container text-center mt-5">
+    <h1 class="mb-4">STOCK SEARCH</h1>
+    <div class="search-bar-container d-inline-block col-11 col-sm-8 col-lg-6">
+        <form class="d-flex justify-content-center" (ngSubmit)="search()">
+            <input class="form-control me-2" type="search" placeholder="Enter stock ticker symbol" aria-label="Search"
+                [formControl]="searchControl" [matAutocomplete]="auto">
+            
+                <mat-autocomplete #auto="matAutocomplete" [displayWith]="displayFn" (optionSelected)="onOptionSelected($event)">
+                    <mat-option *ngIf="isLoading" class="is-loading"><mat-spinner diameter="30"></mat-spinner></mat-option>
+                    <mat-option *ngFor="let stock of filteredOptions | async" [value]="stock">
+                        {{ stock.symbol }} | {{ stock.description }}
+                    </mat-option>
+                </mat-autocomplete>
+
+            <button class="btn btn-outline-primary" type="submit">
+                <img src="assets/search-icon.svg" alt="Search">
+            </button>
+            <button class="btn btn-outline-secondary" type="button" (click)="clear()">
+                <img src="assets/clear-icon.svg" alt="Clear">
+            </button>
+        </form>
+    </div>
+    <div *ngIf="showAlert" class="alert alert-danger mt-4" role="alert">
+        {{ alertMessage }}
+    </div>
+    <div *ngIf="isDetailLoading" class="d-flex justify-content-center mt-4">
+        <div class="spinner-border text-primary" style="width: 5rem; height: 5rem;" role="status"></div>
+    </div>
+</div>

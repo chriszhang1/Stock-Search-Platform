@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Highcharts in WKWebView</title>
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/modules/exporting.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+    <div id="container" style="width:100%; height:100%;"></div>
+    <script>
+        function getQueryParams() {
+            var params = {};
+            var parser = document.createElement('a');
+            parser.href = document.location.href;
+            var query = parser.search.substring(1);
+            var vars = query.split('&');
+            for (var i = 0; i < vars.length; i++) {
+                var pair = vars[i].split('=');
+                params[pair[0]] = decodeURIComponent(pair[1]);
+            }
+            return params;
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            var params = getQueryParams()
+            var apiUrl = `http://frozenforest.us-west-1.elasticbeanstalk.com/api/eps/${params.ticker}`
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(epsData => {
+                    Highcharts.chart('container', {
+                        chart: {
+                          type: 'spline'
+                        },
+                        title: {
+                          text: 'Historical EPS Surprises'
+                        },
+                        xAxis: {
+                          categories: epsData.map((item) => item.period),
+                          labels: {
+                            formatter: function() {
+                              const item = epsData.find((d) => d.period === this.value);
+                              return `<span>${this.value}</span><br/><span>Surprise: ${item ? item.surprise.toFixed(4) : ''}</span>`;
+                            },
+                            useHTML: true
+                          }
+                        },
+                        yAxis: {
+                          title: {
+                            text: 'Quarterly EPS'
+                          }
+                        },
+                        tooltip: {
+                          shared: true,
+                          pointFormat: '{series.name}: <b>{point.y}</b><br/>',
+                          xDateFormat: '%Y-%m-%d',
+                        },
+                        plotOptions: {
+                          spline: {
+                            marker: {
+                              enabled: true
+                            }
+                          }
+                        },
+                        series: [{
+                          name: 'Actual',
+                          type: 'spline',
+                          data: epsData.map((item) => item.actual),
+                          color: '#005EF7',
+                          marker: {
+                            symbol: 'circle'
+                          }
+                        }, {
+                          name: 'Estimate',
+                          type: 'spline',
+                          data: epsData.map((item) => item.estimate),
+                          color: '#0F00BD',
+                          marker: {
+                            symbol: 'diamond'
+                          }
+                        }],
+                        responsive: {
+                          rules: [{
+                            condition: {
+                              maxWidth: 500
+                            },
+                            chartOptions: {
+                              legend: {
+                                layout: 'horizontal',
+                                align: 'center',
+                                verticalAlign: 'bottom'
+                              }
+                            }
+                          }]
+                        }
+                    });
+                })
+                .catch(error => console.error('Error fetching data:', error));
+        });
+    </script>
+</body>
+</html>
+
+
+

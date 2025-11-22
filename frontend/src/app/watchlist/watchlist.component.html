@@ -1,0 +1,43 @@
+<div class="container mt-5 col-12 col-md-8">
+    <h2 class="mb-4">My Watchlist</h2>
+
+    <div *ngIf="isLoading" class="d-flex justify-content-center mt-5">
+        <div class="spinner-border text-primary" style="width: 5rem; height: 5rem;" role="status"></div>
+    </div>
+
+    <div class="container" *ngFor="let stock of watchlist">
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="row d-flex justify-content-start align-items-start">
+                    <div class="col">
+                        <button type="button" class="btn m-0 p-0 close" aria-label="Close" (click)="removeFromWatchlist(stock.symbol)">
+                            <img src="assets/x.svg">
+                        </button>
+                    </div>
+                    <div class="col">
+                    </div>
+                </div>
+                <a href="javascript:void(0)" (click)="navigateToTicker(stock.symbol)" class="text-decoration-none">
+                    <div class="row">
+                        <div class="col">
+                            <h3 class="card-title text-dark">{{ stock.symbol }}</h3>
+                            <h6 class="card-subtitle mb-2 text-muted">{{ stock.name }}</h6>
+                        </div>
+                        <div class="col">
+                            <div class="d-flex flex-column">
+                                <h3 [ngClass]="{'text-success': stock.quote.d > 0, 'text-danger': stock.quote.d < 0, 'text-muted': stock.quote.d === 0}">{{ stock.quote.c | currency }}</h3>
+                                <h6 [ngClass]="{'text-success': stock.quote.d > 0, 'text-danger': stock.quote.d < 0, 'text-muted': stock.quote.d === 0}">
+                                    <span *ngIf="stock.quote.d > 0">▲</span>
+                                    <span *ngIf="stock.quote.d < 0">▼</span>
+                                    {{ stock.quote.d }} ({{ stock.quote.dp }}%)
+                                </h6>        
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+  </div>

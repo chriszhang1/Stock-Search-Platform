@@ -1,0 +1,277 @@
+<app-search-home></app-search-home>
+<div *ngIf="stockDetails && stockDetails.searchData" class="container mt-4">
+  <div class="row justify-content-center align-items-start">
+    <div class="row d-flex justify-content-center align-items-center text-center">
+      <div *ngIf="showBuyAlert" class="alert alert-success alert-dismissible fade show mt-4" role="alert">
+        {{ alertMessage }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    </div>
+
+    <div class="row d-flex justify-content-center align-items-center text-center">
+      <div *ngIf="showSellAlert" class="alert alert-danger alert-dismissible fade show mt-4" role="alert">
+        {{ alertMessage }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="col">
+      <div class="d-flex justify-content-center align-items-center flex-column" style="height: 100%;">
+        <span class="d-flex justify-content-center align-items-center">
+          <h1>{{ stockDetails.searchData?.ticker }}</h1>
+          <button class="btn" (click)="toggleWatchlistStatus(stockDetails.searchData)" type="button">
+            <img class="star" src="/assets/{{ isInWatchlist ? 'star-fill.svg' : 'star.svg' }}" alt="Star">
+          </button>
+        </span>
+        <h3 class="text-muted">{{ stockDetails.searchData?.name }}</h3>
+        <p class="text-secondary">{{ stockDetails.searchData?.exchange }}</p>
+        <div class="d-flex flex-row">
+          <button class="btn btn-primary mb-2 me-2" data-bs-toggle="modal" data-bs-target="#buyModal">Buy</button>
+          <button class="btn btn-secondary mb-2 me-2" data-bs-toggle="modal" data-bs-target="#sellModal" *ngIf="isInPortfolio">Sell</button>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="d-flex justify-content-center align-items-center flex-column" style="height: 100%;">
+        <img id="Company" [src]="stockDetails.searchData?.logo" alt="Company Logo" class="img-fluid mb-2">
+      </div>
+    </div>
+    <div class="col">
+      <div class="d-flex justify-content-center align-items-center flex-column" style="height: 100%;">
+        <h1 [ngClass]="{'text-green': stockDetails.quoteData?.d > 0, 'text-red': stockDetails.quoteData?.d < 0, 'text-grey': stockDetails.quoteData?.d == 0}">{{ stockDetails.quoteData?.c | currency }}</h1>
+        <h3 [ngClass]="{'text-green': stockDetails.quoteData?.d > 0, 'text-red': stockDetails.quoteData?.d < 0, 'text-grey': stockDetails.quoteData?.d == 0}">
+          <span *ngIf="stockDetails.quoteData?.d > 0">▲</span>
+          <span *ngIf="stockDetails.quoteData?.d < 0">▼</span>
+          {{ stockDetails.quoteData?.d }} ({{ stockDetails.quoteData?.dp }}%)
+        </h3>        
+        <p class="text-secondary">{{ stockDetails.quoteData?.t * 1000 | date:'yyyy-MM-dd HH:mm:ss' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row justify-content-center" [ngClass]="isMarketOpen() ? 'text-green' : 'text-red'">
+    <div *ngIf="isMarketOpen(); else marketClosed">
+      Market is Open
+    </div>
+    <ng-template #marketClosed>
+      Market Closed on {{ stockDetails.quoteData?.t * 1000 | date:'yyyy-MM-dd HH:mm:ss' }}
+    </ng-template>
+  </div>
+  
+
+  <!-- Tabs Section -->
+  <mat-tab-group>
+    <mat-tab label="Summary">
+      <div class="container-fluid">
+        <div class="row">
+          <div class="col-12 col-md-6">
+            <div class="text-info">
+              <div class="upper-text">
+                <p class="mb-0"><strong>High Price: </strong><span class="text-dark">{{ stockDetails.quoteData?.h }}</span></p>
+                <p class="mb-0"><strong>Low Price: </strong><span class="text-dark">{{ stockDetails.quoteData?.l }}</span></p>
+                <p class="mb-0"><strong>Open Price: </strong><span class="text-dark">{{ stockDetails.quoteData?.o }}</span></p>
+                <p class="mb-0"><strong>Prev. Close: </strong><span class="text-dark">{{ stockDetails.quoteData?.pc }}</span></p>
+              </div>
+              <div class="lower-text">
+                <h3 class="text-dark">About the Company</h3>
+                <p class="mb-0"><strong>IPO Start Date: </strong><span class="text-dark">{{ stockDetails.searchData?.ipo | date: 'yyyy-MM-dd' }}</span></p>
+                <p class="mb-0"><strong>Industry: </strong><span class="text-dark">{{ stockDetails.searchData?.finnhubIndustry }}</span></p>
+                <p class="mb-0"><strong>Webpage: </strong><a class="link-opacity-100" href="{{ stockDetails.searchData?.weburl }}">{{ stockDetails.searchData?.weburl }}</a></p>
+                <p class="mb-0"><strong>Company peers:</strong></p>
+                <!-- Assuming 'stockDetails.searchData?.peer' is an array of tickers -->
+                <div *ngIf="stockDetails.peerData">
+                  <span *ngFor="let ticker of stockDetails.peerData; let isLast = last">
+                    <ng-container *ngIf="!ticker.includes('.')">
+                      <a href="javascript:void(0)" (click)="navigateToTicker(ticker)">{{ ticker }}</a><span *ngIf="!isLast">, </span>
+                    </ng-container>
+                  </span>
+                </div> 
+                               
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <app-hourly-chart></app-hourly-chart>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Top News">
+      <div class="container mt-3" *ngIf="stockDetails.newsData">
+        <div class="row">
+          <div class="col-md-6" *ngFor="let news of newsData">
+            <a href="#" data-bs-toggle="modal" data-bs-target="#newsModal" (click)="selectNews(news)" class="text-decoration-none">
+              <div class="card mb-3">
+                <div class="row g-0">
+                  <div class="col-12 col-md-4">
+                    <img id="News" [src]="news.image" class="img-fluid rounded m-3" alt="...">
+                  </div>
+                  <div class="col-md-8">
+                    <div class="card-body">
+                      <h5 class="card-title">{{ news.headline }}</h5>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Charts"> 
+      <app-historical-chart></app-historical-chart>
+    </mat-tab>
+    
+    <mat-tab label="Insights"> 
+      <div class="container mt-3 col-12 col-md-6">
+        <h3 class="text-center">Insider Sentiment</h3>
+        <table class="table text-center">
+          <thead>
+            <tr>
+              <th scope="col">{{ stockDetails.searchData?.name }}</th>
+              <th scope="col">MSPR</th>
+              <th scope="col">Change</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Total</th>
+              <td>{{ stockDetails.insiderData?.totalMSPR.toFixed(2) }}</td>
+              <td>{{ stockDetails.insiderData?.totalChange }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Positive</th>
+              <td>{{ stockDetails.insiderData?.positiveMSPR.toFixed(2) }}</td>
+              <td>{{ stockDetails.insiderData?.positiveChange }}</td>
+            </tr>
+            <tr>
+              <th scope="row">Negative</th>
+              <td>{{ stockDetails.insiderData?.negativeMSPR.toFixed(2) }}</td>
+              <td>{{ stockDetails.insiderData?.negativeChange }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="row">
+        <div class="col-12 col-md-6">
+          <app-trend-chart></app-trend-chart>
+        </div>
+        <div class="col-12 col-md-6">
+          <app-eps-chart></app-eps-chart>
+        </div>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+  
+  <div class="modal fade" id="buyModal" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalLabel">{{ stockDetails.searchData?.ticker }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        
+        <div class="modal-body">
+          <p>Current Price: {{ stockDetails.quoteData?.c }}</p>
+          <p>Money in Wallet: ${{ balance }}</p>
+          
+          <form>
+            <div class="form-group">
+              <label for="quantity">Quantity:</label>
+              <input type="number" class="form-control" id="buyQuantity" [(ngModel)]="buyQuantity" min="0" name="buyQuantity">
+            </div>
+            <p>Total: {{ calculateBuyTotal() | currency }}</p>
+          </form>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal" (click)="buyStock(stockDetails.searchData?.ticker, buyQuantity, stockDetails.quoteData?.c)"
+          [disabled]="buyQuantity < 1 || !buyQuantity || (buyQuantity * stockDetails.quoteData?.c) > balance">
+          Buy</button>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="sellModal" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalLabel">{{ stockDetails.searchData?.ticker }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        
+        <div class="modal-body">
+          <p>Current Price: {{ stockDetails.quoteData?.c }}</p>
+          <p>Money in Wallet: ${{ balance }}</p>
+          
+          <form>
+            <div class="form-group">
+              <label for="quantity">Quantity:</label>
+              <input type="number" class="form-control" id="sellQuantity" [(ngModel)]="sellQuantity" min="0" name="sellQuantity">
+            </div>
+            <p>Total: {{ calculateSellTotal() | currency }}</p>
+          </form>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" data-bs-dismiss="modal" (click)="sellStock(stockDetails.searchData?.ticker, sellQuantity, stockDetails.quoteData?.c)"
+          [disabled]="sellQuantity < 1 || !sellQuantity || sellQuantity > stockQuantity">
+          Sell</button>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="newsModal" tabindex="-1" aria-labelledby="newsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="d-flex flex-grow-1 align-items-center">
+            <div class="flex-column align-items-start">
+              <div class="modal-title h1" id="newsModalLabel">{{ selectedNews?.source }}</div>
+              <div class="text-secondary" style="font-size: smaller;">{{ selectedNews?.datetime * 1000 | date:'MMMM d, y' }}</div>
+            </div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        
+        <div class="modal-body">
+          <h4>{{ selectedNews?.headline }}</h4>
+          <p class="text-muted">{{ selectedNews?.summary }}</p>
+          <p class="text-secondary">For more details click <a href="{{ selectedNews?.url }}" target="_blank">here</a></p>
+          <div class="card">
+            <div class="card-header">
+              Share
+            </div>
+            <div class="card-body d-flex">
+
+              <div class="twitter-share-button">
+                <a class="twitter-share-button"
+                  href="https://twitter.com/intent/tweet?text={{ selectedNews?.headline }}&url={{ selectedNews?.url }}">
+                  <img class="share" src="assets/X-logo.svg" alt="Share on X"/>
+                </a>
+              </div>
+
+              <div class="fb-share-button" 
+                [attr.data-href]="selectedNews?.url" 
+                data-layout="button_count" 
+                data-size="large">
+                <a target="_blank" 
+                  [href]="'https://www.facebook.com/sharer/sharer.php?u=' + selectedNews?.url"
+                  class="fb-xfbml-parse-ignore"><img class="share" src="assets/facebook-logo.svg" alt="Share on Facebook"/>
+                </a>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

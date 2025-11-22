@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Highcharts in WKWebView</title>
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://code.highcharts.com/modules/exporting.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+    <div id="container" style="width:100%; height:100%;"></div>
+    <script>
+        function getQueryParams() {
+            var params = {};
+            var parser = document.createElement('a');
+            parser.href = document.location.href;
+            var query = parser.search.substring(1);
+            var vars = query.split('&');
+            for (var i = 0; i < vars.length; i++) {
+                var pair = vars[i].split('=');
+                params[pair[0]] = decodeURIComponent(pair[1]);
+            }
+            return params;
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            var params = getQueryParams()
+            var apiUrl = `http://frozenforest.us-west-1.elasticbeanstalk.com/api/trend/${params.ticker}`
+            fetch(apiUrl)
+                .then(response => response.json())
+                .then(trendData => {
+                    Highcharts.chart('container', {
+                        chart: {
+                          type: 'column'
+                        },
+                        title: {
+                          text: 'Recommendation Trends'
+                        },
+                        xAxis: {
+                          categories: trendData.period
+                        },
+                        yAxis: {
+                          min: 0,
+                          title: {
+                            text: '#Analysis'
+                          }
+                        },
+                        
+                        tooltip: {
+                          headerFormat: '<b>{point.x}</b><br/>',
+                          pointFormat: '{series.name}: {point.y}'
+                        },
+                        plotOptions: {
+                          column: {
+                            stacking: 'normal',
+                            dataLabels: {
+                              enabled: true
+                            }
+                          }
+                        },
+                        series: [{
+                          data: trendData.strongBuy,
+                          type: 'column',
+                          name: 'Strong Buy',
+                          color: '#106B00'
+                        }, {
+                          data: trendData.buy,
+                          type: 'column',
+                          name: 'Buy',
+                          color: '#25B300'
+                        }, {
+                          data: trendData.hold,
+                          type: 'column',
+                          name: 'Hold',
+                          color: '#A88000'
+                        }, {
+                          data: trendData.sell,
+                          type: 'column',
+                          name: 'Sell',
+                          color: '#CC1C00'
+                        }, {
+                          data: trendData.strongSell,
+                          type: 'column',
+                          name: 'Strong Sell',
+                          color: '#6C0D00'
+                        }]
+                    });
+                })
+                .catch(error => console.error('Error fetching data:', error));
+        });
+    </script>
+</body>
+</html>
+
+

@@ -1,0 +1,122 @@
+<div class="container mt-5 col-12 col-md-8">
+    <div *ngIf="isLoading" class="d-flex justify-content-center mt-5">
+        <div class="spinner-border text-primary" style="width: 5rem; height: 5rem;" role="status"></div>
+    </div>
+    <div *ngIf="showBuyAlert" class="row d-flex justify-content-center align-items-center text-center">
+        <div class="alert alert-success alert-dismissible fade show mt-4" role="alert">
+          {{ alertMessage }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+
+    <div *ngIf="showSellAlert" class="row d-flex justify-content-center align-items-center text-center">
+        <div class="alert alert-danger alert-dismissible fade show mt-4" role="alert">
+          {{ alertMessage }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+
+    <h2 class="mb-4">My Portfolio</h2>
+    <p class="h4 mb-4">Money in Wallet: {{ balance | currency }}</p>
+
+
+    <div *ngFor="let stock of portfolio" class="card mb-3">
+        <div class="card-header">
+            <h3>{{ stock.symbol }}</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-8 col-md-3">
+                    <h5>Quantity: </h5>
+                    <h5>Avg. Cost / Share: </h5>
+                    <h5>Total Cost: </h5>
+                </div>
+                <div class="col-4 col-md-3">
+                    <h5>{{ stock.quantity }}</h5>
+                    <h5>{{ stock.averageCost }}</h5>
+                    <h5 [ngClass]="{'text-success': stock.quote.c > stock.averageCost, 'text-danger': stock.quote.c < stock.averageCost}">{{ stock.totalCost }}</h5>
+                </div>
+                <div class="col-8 col-md-3">
+                    <h5>Change: </h5>
+                    <h5>Current price: </h5>
+                    <h5>Market Value: </h5>
+                </div>
+                <div class="col-4 col-md-3">
+                    <h5 [ngClass]="{'text-success': stock.quote.c > stock.averageCost, 'text-danger': stock.quote.c < stock.averageCost}">{{ stock.averageCost - stock.quote.c }}</h5>
+                    <h5 [ngClass]="{'text-success': stock.quote.c > stock.averageCost, 'text-danger': stock.quote.c < stock.averageCost}">{{ stock.quote.c }}</h5>
+                    <h5>{{ stock.quantity * stock.quote.c }}</h5>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer">
+            <button type="button" class="btn btn-primary me-2" data-bs-toggle="modal" data-bs-target="#buyModal">Buy</button>
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#sellModal">Sell</button>
+        </div>
+
+        <div class="modal fade" id="buyModal" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+              <div class="modal-content">
+                
+                <div class="modal-header">
+                  <h5 class="modal-title" id="modalLabel">{{ stock.symbol }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                
+                <div class="modal-body">
+                  <p>Current Price: {{ stock.quote.c }}</p>
+                  <p>Money in Wallet: ${{ balance }}</p>
+                  
+                  <form>
+                    <div class="form-group">
+                      <label for="quantity">Quantity:</label>
+                      <input type="number" class="form-control" id="buyQuantity" [(ngModel)]="buyQuantity" min="0" name="buyQuantity">
+                    </div>
+                    <p>Total: {{ buyQuantity * stock.quote.c }}</p>
+                  </form>
+                </div>
+                
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-primary" data-bs-dismiss="modal" (click)="buyStock(stock.symbol, buyQuantity, stock.quote.c)"
+                  [disabled]="buyQuantity < 1 || !buyQuantity || (buyQuantity * stock.quote.c) > balance">
+                  Buy</button>
+                </div>
+                
+              </div>
+            </div>
+          </div>
+        
+          <div class="modal fade" id="sellModal" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+            <div class="modal-dialog" role="document">
+              <div class="modal-content">
+                
+                <div class="modal-header">
+                  <h5 class="modal-title" id="modalLabel">{{ stock.symbol }}</h5>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                
+                <div class="modal-body">
+                  <p>Current Price: {{ stock.quote.c }}</p>
+                  <p>Money in Wallet: ${{ balance }}</p>
+                  
+                  <form>
+                    <div class="form-group">
+                      <label for="quantity">Quantity:</label>
+                      <input type="number" class="form-control" id="sellQuantity" [(ngModel)]="sellQuantity" min="0" name="sellQuantity">
+                    </div>
+                    <p>Total: {{ sellQuantity * stock.quote.c }}</p>
+                  </form>
+                </div>
+                
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-primary" data-bs-dismiss="modal" (click)="sellStock(stock.symbol, sellQuantity, stock.quote.c)"
+                  [disabled]="sellQuantity < 1 || !sellQuantity || sellQuantity > stock.quantity">
+                  Sell</button>
+                </div>
+                
+              </div>
+            </div>
+        </div>
+    </div>
+
+    
+</div>

@@ -1,0 +1,40 @@
+h1 {
+    font-weight: normal;
+    font-size: xx-large;
+}
+
+.search-bar-container .form-control {
+    border: none; /* Removes the border */
+    box-shadow: none; /* Removes the shadow */
+    font-size: 0.9rem; /* Normal font size */
+}
+
+.search-bar-container .form-control:focus {
+    box-shadow: none; /* This is specifically for Bootstrap 5 */
+}
+
+
+.search-bar-container form {
+    border: 2px solid #007bff; /* Bootstrap primary color */
+    border-radius: 20px; /* Rounded border */
+    padding-left: 13px;
+}
+
+.search-bar-container .btn {
+    border: none; /* Removes border from button */
+}
+
+/* Resize the button images if necessary */
+.search-bar-container .btn img {
+    width: 18px;
+    height: 18px;
+}
+
+.search-bar-container .btn:hover {
+    background-color: transparent; 
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}

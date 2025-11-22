@@ -1,0 +1,14 @@
+a {
+    letter-spacing: 0.5px;
+}
+
+.nav-link {
+    border: 2px solid transparent; 
+    border-radius: 10px; 
+}
+
+.active {
+    border: 2px solid white; 
+}
+
+
